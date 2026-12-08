@@ -1,0 +1,35 @@
+{
+ "provenance": "Participant-held-out evaluation of the shipped model (recipe A, natural class weights), as published in docs/training-avp.md. Raw record: split-results.json from the AVP training drivers (train on 20 of 25 AVP participants; graded on unseen participants 5, 10, 16, 22, 28). Copied into the repo Dec 8, 2026 so the published numbers are asserted by the test suite.",
+ "holdout_participants": [
+  5,
+  10,
+  16,
+  22,
+  28
+ ],
+ "n": 809,
+ "confusion_rows_truth": {
+  "kick": {
+   "kick": 168,
+   "hat": 40,
+   "snare": 13
+  },
+  "snare": {
+   "hat": 89,
+   "kick": 30,
+   "snare": 85
+  },
+  "hat": {
+   "hat": 235,
+   "kick": 116,
+   "hum": 1,
+   "snare": 32
+  }
+ },
+ "published": {
+  "overall_accuracy_pct": 60.3,
+  "kick_recall_pct": 76.0,
+  "snare_recall_pct": 41.7,
+  "hat_recall_pct": 61.2
+ }
+}

@@ -1,0 +1,36 @@
+Beatboxing to MIDI: recorded operational run and accuracy assertions
+Executed Dec 8, 2026.
+
+Accuracy assertions (tests/published-metrics.test.mjs, 5 tests,
+all passing; the repo regression suite in tests/regression.mjs
+also passes, 5 tests): the published measured numbers are
+asserted by recomputing them from the recorded confusion
+matrices, committed as fixtures with provenance
+(tests/fixtures/):
+- Participant-held-out evaluation (docs/training-avp.md): overall
+  accuracy 60.3%, kick recall 76.0%, snare recall 41.7%, hat
+  recall 61.2% on voices the model never heard.
+- Shipped-code AVP improvisation benchmark: onset recall 0.9941
+  in every configuration; the shipped real model at kick
+  precision 0.82 / recall 0.81 and hat precision 0.60 /
+  recall 0.80.
+- Live assertions on the owner's labeled clips in dataset/ with
+  the shipped code and model: the kicks clip is dominated by kick
+  (117 of 158 events), the closed hi-hats clip by hat (104 of
+  125), and the snare clip clears its measured floor (44 snare
+  events; snare is the published weak class).
+
+Operational run (demo/record-run.mjs, driving the shipped
+headless path in tools/headless.mjs) on the owner's real
+Human_SFX recording (33.4 s, converted from the original m4a):
+  Found 212 sounds: hat 121, snare 80, kick 11
+  Estimated tempo: 174.3 BPM
+  master.mid: 2093 bytes, fif-smf-1 contract failures: 0
+  hat.mid: 1191 bytes, contract failures: 0
+  kick.mid: 180 bytes, contract failures: 0
+  snare.mid: 822 bytes, contract failures: 0
+Every output passes the repo's own fif-smf-1 contract checks
+(format 1, PPQ 480, named Tempo conductor with time signature,
+track names, end-of-track metas). The label distribution differs
+from the October rules-only browser evaluation in the direction
+the training report predicts for the real model.

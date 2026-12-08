@@ -1,1 +1,10 @@
-{"name":"beatbox2midi","private":true,"scripts":{"train":"node train/train.mjs data","test":"node --test tests/regression.mjs"},"type":"module","version":"1.0.3"}
+{
+  "name": "beatbox2midi",
+  "private": true,
+  "scripts": {
+    "train": "node train/train.mjs data",
+    "test": "node --test tests/regression.mjs tests/published-metrics.test.mjs"
+  },
+  "type": "module",
+  "version": "1.0.3"
+}

@@ -1,0 +1,140 @@
+{
+ "provenance": "Shipped-code AVP improvisation benchmark (25 participants, 1,434 labeled onsets), as published in docs/training-avp.md, second benchmark table. Raw record: results-shipped-code.json from the AVP harness run against the shipped src/. Copied into the repo Dec 8, 2026 so the published numbers are asserted by the test suite.",
+ "configs": [
+  {
+   "config": "rules-only (no model), K=0",
+   "n": 25,
+   "detRecall": 0.9941,
+   "clsAcc": 0.4083,
+   "perClass": {
+    "kick": 2.5,
+    "snare": 22.5,
+    "hat": 84.9
+   },
+   "conf": {
+    "hat": {
+     "hat": 421,
+     "sfx": 45,
+     "snare": 26,
+     "hum": 1,
+     "bass": 3
+    },
+    "kick": {
+     "sfx": 255,
+     "snare": 156,
+     "hum": 13,
+     "hat": 104,
+     "bass": 16,
+     "kick": 14
+    },
+    "snare": {
+     "snare": 84,
+     "hat": 267,
+     "sfx": 22,
+     "kick": 1
+    },
+    "undefined": {
+     "bass": 1
+    }
+   }
+  },
+  {
+   "config": "shipped synthetic model, K=0",
+   "n": 25,
+   "detRecall": 0.9941,
+   "clsAcc": 0.3281,
+   "perClass": {
+    "kick": 4.1,
+    "snare": 79.9,
+    "hat": 33.9
+   },
+   "conf": {
+    "hat": {
+     "snare": 223,
+     "hat": 168,
+     "bass": 77,
+     "hum": 27,
+     "kick": 1
+    },
+    "kick": {
+     "hum": 135,
+     "snare": 270,
+     "bass": 124,
+     "kick": 23,
+     "hat": 6
+    },
+    "snare": {
+     "snare": 299,
+     "bass": 22,
+     "hum": 12,
+     "hat": 41
+    },
+    "undefined": {
+     "hum": 1
+    }
+   }
+  },
+  {
+   "config": "NEW real model, K=0",
+   "n": 25,
+   "detRecall": 0.9941,
+   "clsAcc": 0.7188,
+   "perClass": {
+    "kick": 80.8,
+    "snare": 41.7,
+    "hat": 79.6
+   },
+   "conf": {
+    "hat": {
+     "hat": 395,
+     "snare": 31,
+     "kick": 70
+    },
+    "kick": {
+     "kick": 451,
+     "hat": 79,
+     "snare": 28
+    },
+    "snare": {
+     "snare": 156,
+     "hat": 187,
+     "kick": 31
+    },
+    "undefined": {
+     "kick": 1
+    }
+   }
+  },
+  {
+   "config": "k-NN calibration, K=5 (model unused)",
+   "n": 25,
+   "detRecall": 0.9941,
+   "clsAcc": 0.7449,
+   "perClass": {
+    "kick": 77.1,
+    "snare": 53.7,
+    "hat": 78.2
+   },
+   "conf": {
+    "hat": {
+     "hat": 388,
+     "snare": 52,
+     "kick": 56
+    },
+    "kick": {
+     "kick": 430,
+     "hat": 86,
+     "snare": 42
+    },
+    "snare": {
+     "snare": 201,
+     "hat": 159,
+     "kick": 14
+    },
+    "undefined": {
+     "hat": 1
+    }
+   }
+  }
+ ]
+}
