@@ -1,10 +1,12 @@
 import { analyze, estimateBpm } from './dsp.js';
-import { classify, setModel, selectModel, activeModelName, vec } from './classify.js';
+import { classifyDetailed, setModel, selectModel, activeModelName, vec } from './classify.js';
 import { kmeans, zs } from './model.js';
 import { hpss, pitchNotes } from './layers.js';
 import { mergeVoiced } from './pitchlayer.js';
 import { createBrowserEngine } from './basicpitch.js';
 import { buildMidi } from './midi.js';
+import { buildTimeline, renderTimeline } from './timeline.js';
+import { validateMidi } from './validate.js';
 
 const $ = id => document.getElementById(id);
 const DRUM = { kick: 36, snare: 38, hat: 42 }, SFX = [39, 56, 54, 70, 69, 75], CH = { bass: 0, hum: 1 };
@@ -73,7 +75,7 @@ async function run() {
     // tones), which onset detection reads as tiny hits. Drop events under 8% of the layer's loudest
     // event, the same relative gate pitchNotes applies to pitched frames.
     const raw = analyze(perc, clip.sr, sens), pk = raw.reduce((m, e) => Math.max(m, e.f.rms), 0);
-    hits = raw.filter(e => e.f.rms >= 0.08 * pk).map(e => ({ ...e, label: classify({ ...e.f, clarity: 0, pitch: 0 }, cal) }));
+    hits = raw.filter(e => e.f.rms >= 0.08 * pk).map(e => ({ ...e, ...classifyDetailed({ ...e.f, clarity: 0, pitch: 0 }, cal) }));
     hits.forEach(h => { if (h.label in CH) h.label = 'sfx'; });
     voiced = pitchNotes(harm, clip.sr);
     if ($('basicpitch').checked) {
@@ -92,13 +94,13 @@ async function run() {
       }
     }
   } else {
-    hits = analyze(clip.x, clip.sr, sens).map(e => ({ ...e, label: classify(e.f, cal) }));
+    hits = analyze(clip.x, clip.sr, sens).map(e => ({ ...e, ...classifyDetailed(e.f, cal) }));
     if ($('basicpitch').checked) bpNote = ' Enhanced pitch needs layer separation on; it was not used.';
   }
 
   const drums = [];
   for (const h of hits) {
-    if (h.label in CH) { const p = h.f.pitch; voiced.push({ t: h.t, dur: h.f.dur, label: h.label, vel: vel(h.f.rms), bends: [], note: p ? Math.round(69 + 12 * Math.log2(p / 440)) : h.label === 'bass' ? 36 : 60 }); }
+    if (h.label in CH) { const p = h.f.pitch; voiced.push({ t: h.t, dur: h.f.dur, label: h.label, confidence: h.confidence, source: h.source, vel: vel(h.f.rms), bends: [], note: p ? Math.round(69 + 12 * Math.log2(p / 440)) : h.label === 'bass' ? 36 : 60 }); }
     else drums.push(h);
   }
   const times = [...drums.map(h => h.t), ...voiced.map(n => n.t)].sort((a, b) => a - b);
@@ -122,11 +124,15 @@ async function run() {
 
   const tracks = Object.entries(by).map(([name, notes]) => ({ name, channel: CH[name] ?? 9, bendRange: name in CH ? 12 : 0, notes }));
   const out = $('out'); out.innerHTML = '';
-  [['master', tracks], ...tracks.map(t => [t.name, [t]])].forEach(([name, trk]) => {
+  const exports = [['master', tracks], ...tracks.map(t => [t.name, [t]])].map(([name, trk]) => [name, buildMidi(trk, bpm)]);
+  const invalid = exports.map(([name, bytes]) => [name, validateMidi(bytes)]).filter(([, v]) => !v.ok);
+  if (invalid.length) return ($('status').textContent = 'Export validation failed: ' + invalid.map(([name, v]) => `${name}.mid (${v.failures.join('; ')})`).join(', '));
+  exports.forEach(([name, bytes]) => {
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([buildMidi(trk, bpm)], { type: 'audio/midi' }));
+    a.href = URL.createObjectURL(new Blob([bytes], { type: 'audio/midi' }));
     a.download = `${name}.mid`; a.textContent = `${name}.mid`; out.append(a);
   });
+  renderTimeline($('timeline'), buildTimeline(hits, voiced, t0));
   const cl = $('clusters'); cl.innerHTML = '';
   groups.forEach((g, i) => {
     if (!g.length) return;

@@ -46,6 +46,7 @@ export function pitchNotes(x, sr) {
       notes.push({
         t: t0, dur: cur.pts[cur.pts.length - 1].t - t0 + 0.01, note: Math.min(127, Math.max(0, base)),
         vel: Math.min(127, Math.max(20, Math.round((cur.e / peak) * 110))), label: base < 48 ? 'bass' : 'hum',
+        confidence: cur.pts.reduce((a, q) => a + q.clarity, 0) / cur.pts.length, source: 'pitch tracker',
         bends: cur.pts.filter((_, i) => i % 2 === 0).map(q => ({ t: q.t, semis: Math.max(-12, Math.min(12, q.st - base)) })),
       });
     }
@@ -54,7 +55,7 @@ export function pitchNotes(x, sr) {
   for (const p of fr) {
     const ok = p.f > 0 && p.clarity > 0.7 && p.e > 0.05 * peak, st = ok ? 69 + 12 * Math.log2(p.f / 440) : 0;
     if (cur && (!ok || Math.abs(st - cur.pts[cur.pts.length - 1].st) > 1)) close();
-    if (ok) { cur ||= { pts: [], e: 0 }; cur.pts.push({ t: p.t, st }); cur.e = Math.max(cur.e, p.e); }
+    if (ok) { cur ||= { pts: [], e: 0 }; cur.pts.push({ t: p.t, st, clarity: p.clarity }); cur.e = Math.max(cur.e, p.e); }
   }
   close();
   return notes;

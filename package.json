@@ -3,8 +3,8 @@
   "private": true,
   "scripts": {
     "train": "node train/train.mjs data",
-    "test": "node --test tests/regression.mjs tests/published-metrics.test.mjs"
+    "test": "node --test tests/regression.mjs tests/published-metrics.test.mjs tests/timeline-confidence.test.mjs"
   },
   "type": "module",
-  "version": "1.0.3"
+  "version": "1.0.4"
 }

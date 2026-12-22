@@ -9,7 +9,7 @@
 // the shipped code.
 import fs from 'node:fs';
 import { analyze, estimateBpm } from '../src/dsp.js';
-import { classify, setModel, vec } from '../src/classify.js';
+import { classifyDetailed, setModel, vec } from '../src/classify.js';
 import { kmeans, zs } from '../src/model.js';
 import { buildMidi, PPQ } from '../src/midi.js';
 
@@ -50,7 +50,7 @@ export function loadDefaultModel(rootUrl) {
 // Returns { events, bpm, tracks, midi (Uint8Array master), perClass: Map name -> Uint8Array }.
 export function convert(clip) {
   const vel = r => Math.min(127, Math.max(20, Math.round(r * 160)));
-  const hits = analyze(clip.x, clip.sr, 1).map(e => ({ ...e, label: classify(e.f, []) }));
+  const hits = analyze(clip.x, clip.sr, 1).map(e => ({ ...e, ...classifyDetailed(e.f, []) }));
   const drums = [], voiced = [];
   for (const h of hits) {
     if (h.label in CH) { const p = h.f.pitch; voiced.push({ t: h.t, dur: h.f.dur, label: h.label, vel: vel(h.f.rms), bends: [], note: p ? Math.round(69 + 12 * Math.log2(p / 440)) : h.label === 'bass' ? 36 : 60 }); }

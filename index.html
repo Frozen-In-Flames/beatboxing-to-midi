@@ -23,6 +23,13 @@
   #out a { color: var(--acc); border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; text-decoration: none; }
   #clusters div { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
   #status { min-height: 1.5em; margin: 8px 0 0; }
+  #timeline { margin-top: 16px; }
+  #timeline h3 { font-size: 1rem; margin: 0 0 8px; }
+  .tl-track { position: relative; height: 28px; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .tl-event { position: absolute; top: 5px; height: 16px; min-width: 3px; background: var(--acc); border-radius: 3px; opacity: .85; }
+  .tl-low { background: #d97706; }
+  .tl-list { margin: 10px 0 0; padding-left: 1.4em; max-height: 240px; overflow: auto; }
+  .tl-list li { margin: 3px 0; }
 </style>
 </head>
 <body>
@@ -71,6 +78,7 @@
     <p><small id="bpinfo"></small></p>
     <p><button id="go" class="primary">Convert to MIDI</button></p>
     <div id="out"></div>
+    <div id="timeline" aria-live="polite"></div>
     <div id="clusters"></div>
   </section>
 </main>

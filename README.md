@@ -13,6 +13,7 @@ Dated record:
 - v1.0.0, October 2026: first public release.
 - v1.0.1, October 2026: built-in classifier retrained on real labeled audio (the AVP dataset, CC-BY-4.0), scoring 60.3% on voices never heard in training.
 - v1.0.2, October 2026: the first personal model, trained only on the creator's own voice recordings. The recordings themselves ship in `dataset/` with the audit manifest in `PROVENANCE.md`, so the weights can be traced back to the exact audio they were trained on.
+- v1.0.4, December 22, 2026: event timeline with per-event confidence and alternatives, shout/SFX guard against snare/hat confusion, synthetic backing-track plus live-layer regression fixtures, and structural validation of every MIDI export before download.
 - v1.0.3, October 2026: the Basic Pitch pitched layer. Spotify's Basic Pitch (Apache License 2.0, Copyright 2022 Spotify AB; see `NOTICE.md`) is incorporated as a credited third-party component that proposes sustained bass and hum notes when the user enables "Enhanced pitch". The creator's own pitch tracker keeps pitch bends and glides, and both drum models are unchanged. The component was benchmarked against the existing pipeline before it was incorporated (2026-10-23) and admitted only where it measured better.
 
 ## What it does
@@ -23,6 +24,8 @@ Dated record:
 - Enhanced pitch (optional, online): with layer separation on, an "Enhanced pitch" toggle brings in the Basic Pitch model to propose sustained bass and hum notes. It loads on demand at convert time and changes nothing unless you turn it on. Pitch bends and glides still come from the built-in tracker. See the Enhanced pitch section below.
 - Pitch bends: a pitch jump over 1 semitone starts a new note; smaller movement stays one note with pitch-bend points (bend range 12 semitones).
 - Tempo is detected from the onsets when the Tempo box is left blank, and can snap events to 16th notes.
+- Every conversion shows an event timeline with time, label, confidence, source, and next-best alternatives where the classifier provides them. Confidence is the producing path's score (model probability, calibration vote share, or rule margin), not a universal calibrated probability.
+- Sustained pitched shout/SFX events are guarded against short snare/hat classification; user calibration labels are not overridden.
 - Unknown SFX are clustered by timbre into `sfx1`, `sfx2`, and so on, each with its own MIDI note and file. Name a cluster in the page and those sounds become calibration samples and the conversion reruns.
 - Drums use General MIDI notes on channel 10. Bass and hum use the detected pitch. Velocity comes from event loudness.
 
@@ -112,7 +115,7 @@ A beatbox is one mouth on one channel, so there are no stems to separate. The ap
 - On hum, the enhanced layer's proposals are not uniformly better: the built-in tracker's notes sat in the stated key more often in the gate-2 exam (57.5% versus 49.2% of notes in C minor). The merge treats hum as contested territory (agreement goes to the built-in note), but a hum line the two segment differently follows the proposals.
 
 ## Roadmap
-An event timeline view, and a second-session validation recording for the personal model.
+A second-session validation recording for the personal model.
 
 ## License
 MIT, Copyright (c) 2026 Aries Hilton. See `LICENSE`.
